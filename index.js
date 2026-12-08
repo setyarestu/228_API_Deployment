@@ -1,8 +1,8 @@
-﻿require("dotenv").config();
-const express = require("express");
+﻿const express = require("express");
 const connectDatabase = require("./config/db");
+
 const app = express();
-const PORT = process.env.PORT;
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -20,10 +20,10 @@ app.use(async (req, res, next) => {
     }
     next();
   } catch (error) {
-    console.error("Database initialization error:", error.message);
+    console.error("Database initialization failed:", error.message);
     databasePromise = null;
-    res.status(500).json({
-      message: "Database initialization error",
+    return res.status(500).json({
+      message: "Database initialization failed."
     });
   }
 });

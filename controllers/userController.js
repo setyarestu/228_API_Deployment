@@ -42,9 +42,16 @@ async function login(req, res) {
         if (!isMatch) {
             return res.status(401).json({ error: 'Email atau password salah' });
         }
-        const token = jwt.sign({ id: user.id, email: user.email }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN });
+        const expiresIn = process.env.JWT_EXPIRES || process.env.JWT_EXPIRES_IN || '1d';
+        const token = jwt.sign({ id: user.id, email: user.email }, process.env.JWT_SECRET, { expiresIn });
         return res.status(200).json({
             message: "Login berhasil",
             token
         });
- 
+    } catch (err) {
+        console.error('Error logging in user:', err.message);
+        res.status(500).json({ error: 'Failed to login' });
+    }
+}
+
+module.exports = { register, login };
