@@ -1,6 +1,6 @@
-require(dotenv).config();
+require("dotenv").config();
 
-const devolopment = {
+const development = {
     username: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_DATABASE,
@@ -8,4 +8,15 @@ const devolopment = {
     port: process.env.DB_PORT,
     dialect: process.env.DB_DIALECT
 };
-module.exports = { devolopment};
+
+const production = {
+    use_env_variable: "POSTGRES_URL",
+    dialect: "postgres",
+    dialectOptions: {
+        ssl: {
+            require: true
+        }
+    }
+};
+
+module.exports = { development, production };
