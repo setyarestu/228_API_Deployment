@@ -14,15 +14,19 @@ const pg = require('pg');
 let sequelize;
 if (config.use_env_variable) {
   const connectionurl = process.env[config.use_env_variable];
+  if (!connectionurl) {
+    throw new Error(`Missing environment variable: ${config.use_env_variable}`);
+  }
 
   const url = new URL(connectionurl);
-
-  url.searchParams.set('sslmode');
+  if (!url.searchParams.has('sslmode')) {
+    url.searchParams.set('sslmode', 'require');
+  }
 
   sequelize = new Sequelize(url.toString(), {
     ...config,
-    dialect : 'postgres',
-    dialectmodule : pg,
+    dialect: 'postgres',
+    dialectModule: pg,
     dialectOptions: {
       ssl: {
         require: true,
@@ -30,11 +34,9 @@ if (config.use_env_variable) {
       },
     },
   });
-
-
-  } else {
+} else {
   sequelize = new Sequelize(config.database, config.username, config.password, config);
-  }
+}
 
 fs
   .readdirSync(__dirname)
